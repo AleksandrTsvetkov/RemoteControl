@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Remote Control</string>
+  <key>CFBundleDisplayName</key><string>Remote Control</string>
+  <key>CFBundleIdentifier</key><string>local.aleksandr.remotecontrol</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleExecutable</key><string>RemoteControl</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSUIElement</key><true/>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSAppleEventsUsageDescription</key><string>Пульт управляет воспроизведением и перемоткой видео в VLC и Google Chrome по вашим командам с iPhone.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>iPhone подключается к вашему Mac по домашней сети для управления воспроизведением.</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict></plist>
+

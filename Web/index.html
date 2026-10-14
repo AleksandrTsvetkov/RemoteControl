@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111313">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Пульт">
+  <title>Пульт · Remote Control</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="remote">
+    <header class="header">
+      <div class="brand"><span class="brand-mark">◒</span><span>Пульт<span class="brand-sub">ДЛЯ ВАШЕГО MAC</span></span></div>
+      <span class="connection" id="connection"><i></i><span id="connection-text">Подключение</span></span>
+    </header>
+
+    <nav class="services" aria-label="Проигрыватель">
+      <button data-service="auto" aria-pressed="true">Авто</button>
+      <button data-service="youtube" aria-pressed="false">YouTube</button>
+      <button data-service="vlc" aria-pressed="false">VLC</button>
+    </nav>
+
+    <section class="now-playing" aria-label="Сейчас играет">
+      <div class="eyebrow" id="source">ВАШ КОМПЬЮТЕР</div>
+      <h1 id="title">Всё под рукой.</h1>
+      <p class="playback-status" id="playback-status">Откройте видео на Mac</p>
+      <div class="timeline" id="timeline" hidden>
+        <div class="progress"><span id="progress-fill"></span></div>
+        <div class="times"><span id="position">0:00</span><span id="duration">0:00</span></div>
+      </div>
+    </section>
+
+    <section class="transport" aria-label="Управление воспроизведением">
+      <button class="play-button control" data-action="toggle" id="play-button" disabled>
+        <svg id="play-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6.5 26 16 11 25.5Z"/></svg>
+        <svg id="pause-icon" viewBox="0 0 32 32" aria-hidden="true" hidden><path d="M8 6h6v20H8zM19 6h6v20h-6z"/></svg>
+        <span id="play-label">Play / pause</span>
+      </button>
+      <div class="seek-row">
+        <button class="seek-button control" data-action="seekBack" disabled aria-label="Назад на 15 секунд">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 8H4V1M4.6 8.1A12 12 0 1 1 4 21"/></svg>
+          <span>−15<span class="unit">секунд</span></span>
+        </button>
+        <button class="seek-button control" data-action="seekForward" disabled aria-label="Вперёд на 15 секунд">
+          <span>+15<span class="unit">секунд</span></span>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 8h7V1M27.4 8.1A12 12 0 1 0 28 21"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="volume" aria-label="Громкость Mac">
+      <div class="volume-heading"><span>Громкость Mac</span><span id="volume-value">—</span></div>
+      <div class="volume-row">
+        <button class="volume-button control" data-action="volumeDown" disabled aria-label="Уменьшить громкость на 5 процентов">−</button>
+        <button class="mute-button control" data-action="mute" id="mute-button" disabled aria-label="Выключить звук" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>
+          <span id="mute-label">Звук включён</span>
+        </button>
+        <button class="volume-button control" data-action="volumeUp" disabled aria-label="Увеличить громкость на 5 процентов">+</button>
+      </div>
+    </section>
+
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <details class="help" id="help">
+      <summary>Подключение и настройки<span>+</span></summary>
+      <div class="help-content">
+        <p><strong>VLC.</strong> Откройте фильм и выберите VLC. При первом подключении разрешите Remote Control управлять VLC в окне на Mac.</p>
+        <p><strong>YouTube.</strong> Откройте ролик в Google Chrome. На Mac включите <b>View → Developer → Allow JavaScript from Apple Events</b> (Вид → Разработчик → Разрешить JavaScript из событий Apple). При первом подключении разрешите управление Chrome.</p>
+        <p>Если роликов несколько, выберите нужную вкладку YouTube в Chrome. Пульт предпочитает активные вкладки YouTube; если их нет, использует первую найденную.</p>
+        <p><strong>Авто.</strong> Пульт выбирает VLC или Chrome по активному приложению на Mac. В других приложениях play/pause отправляет общую медиаклавишу. Для перемотки ±15 секунд выберите VLC или YouTube.</p>
+        <p>Для общей медиаклавиши добавьте Remote Control в <b>Системные настройки → Конфиденциальность и безопасность → Универсальный доступ</b>.</p>
+        <p><strong>На экран «Домой».</strong> В Safari нажмите «Поделиться» → «На экран “Домой”». Mac и iPhone должны быть в одной домашней сети.</p>
+        <button id="reconnect" class="reconnect-button">Проверить подключение</button>
+      </div>
+    </details>
+    <footer>ТЕЛЕФОН В РУКЕ. ВИДЕО НА MAC.</footer>
+  </main>
+
+  <div class="pairing-overlay" id="pairing" hidden>
+    <section class="pairing-card" role="dialog" aria-modal="true" aria-labelledby="pairing-title">
+      <span class="pairing-mark">◒</span>
+      <h2 id="pairing-title">Подключите этот iPhone</h2>
+      <p>На Mac нажмите значок Remote Control в строке меню → «Подключить iPhone». Отсканируйте QR-код камерой телефона и откройте ссылку в Safari.</p>
+      <p class="pairing-note">После подключения пульт запомнит ваш Mac.</p>
+    </section>
+  </div>
+</body>
+</html>
+
