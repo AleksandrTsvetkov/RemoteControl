@@ -1,5 +1,63 @@
 'use strict';
 const $ = id => document.getElementById(id);
+
+function preventPageZoom() {
+  const tapInterval = 350;
+  const tapRadius = 24;
+  const tapSlop = 12;
+  let start = null;
+  let previous = null;
+  const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const reset = () => { start = null; previous = null; };
+  const cancelZoom = event => {
+    if (event.cancelable) event.preventDefault();
+  };
+  const cancelMultiTouch = event => {
+    if (event.touches.length < 2) return false;
+    reset();
+    cancelZoom(event);
+    return true;
+  };
+
+  // Some browsers ignore the viewport scale limit. Also cancel their pinch events.
+  document.addEventListener('gesturestart', cancelZoom, { passive: false });
+  document.addEventListener('gesturechange', cancelZoom, { passive: false });
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey) cancelZoom(event);
+  }, { passive: false });
+
+  document.addEventListener('touchstart', event => {
+    if (cancelMultiTouch(event)) return;
+    start = { touch: event.touches[0], time: event.timeStamp };
+  }, { passive: false });
+  document.addEventListener('touchmove', event => {
+    if (cancelMultiTouch(event)) return;
+    if (start && (event.touches.length !== 1 || distance(start.touch, event.touches[0]) > tapSlop)) reset();
+  }, { passive: false });
+  document.addEventListener('touchcancel', reset, { passive: true });
+  document.addEventListener('touchend', event => {
+    const touch = event.changedTouches[0];
+    if (!start || event.touches.length || event.changedTouches.length !== 1 ||
+        start.touch.identifier !== touch.identifier || distance(start.touch, touch) > tapSlop ||
+        event.timeStamp - start.time > tapInterval) {
+      reset();
+      return;
+    }
+    start = null;
+
+    // Fallback for browsers that still zoom on two single-finger taps.
+    const doubleTap = previous && event.timeStamp - previous.time <= tapInterval && distance(previous.touch, touch) <= tapRadius;
+    previous = { touch, time: event.timeStamp };
+    if (doubleTap && event.cancelable && !event.defaultPrevented) {
+      event.preventDefault();
+      // Cancelling touchend also suppresses its synthetic click. Activate the control once.
+      if (event.target instanceof Element) event.target.closest('button, a[href], summary')?.click();
+    }
+  }, { passive: false });
+}
+
+preventPageZoom();
+
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} }
